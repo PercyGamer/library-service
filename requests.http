@@ -1,0 +1,130 @@
+# Ejecutar en orden después de reiniciar el servicio.
+### 200 · actuator/health
+GET http://localhost:8090/actuator/health
+
+### 200 · actuator/info
+GET http://localhost:8090/actuator/info
+
+### 200 · books
+GET http://localhost:8090/books
+
+### 200 · members
+GET http://localhost:8090/members
+
+### 200 · members/M-2
+GET http://localhost:8090/members/M-2
+
+### 201 · Crear libro
+POST http://localhost:8090/books
+Content-Type: application/json
+
+{"isbn":"978-1491950357","title":"Building Microservices","author":"Sam Newman","copies":2}
+
+### 409 · ISBN repetido
+POST http://localhost:8090/books
+Content-Type: application/json
+
+{"isbn":"978-1491950357","title":"Building Microservices","author":"Sam Newman","copies":2}
+
+### 400 · Dos campos inválidos
+POST http://localhost:8090/books
+Content-Type: application/json
+
+{"isbn":"978-1491950357","title":"","author":"Sam Newman","copies":0}
+
+### 400 · ISBN inválido
+POST http://localhost:8090/books
+Content-Type: application/json
+
+{"isbn":"123","title":"Building Microservices","author":"Sam Newman","copies":2}
+
+### 400 · JSON ilegible
+POST http://localhost:8090/books
+Content-Type: application/json
+
+{"isbn":"978-1491950357" "copies":2}
+
+### 200 · Actualizar existencias
+PUT http://localhost:8090/books/978-0596009205
+Content-Type: application/json
+
+{"title":"Head First Java","author":"Kathy Sierra","copies":5}
+
+### 204 · Eliminar libro
+DELETE http://localhost:8090/books/978-1491950357
+
+### 404 · Recurso no encontrado
+GET http://localhost:8090/books/000
+
+### 404 · Recurso no encontrado
+GET http://localhost:8090/members/M-99
+
+### 404 · Recurso no encontrado
+GET http://localhost:8090/members/M-99/loans
+
+### 404 · Recurso no encontrado
+GET http://localhost:8090/loans/000
+
+### 201 · Préstamo de Ana
+# @name prestamo
+POST http://localhost:8090/loans
+Content-Type: application/json
+
+{"memberId":"M-1","isbn":"978-0132350884"}
+
+### 200 · Una copia disponible
+GET http://localhost:8090/books/978-0132350884
+
+### 409 · Libro prestado
+DELETE http://localhost:8090/books/978-0132350884
+
+### 201 · Última copia para Carlos
+POST http://localhost:8090/loans
+Content-Type: application/json
+
+{"memberId":"M-2","isbn":"978-1617294945"}
+
+### 409 · Sin copias
+POST http://localhost:8090/loans
+Content-Type: application/json
+
+{"memberId":"M-2","isbn":"978-1617294945"}
+
+### 201 · Segundo préstamo
+POST http://localhost:8090/loans
+Content-Type: application/json
+
+{"memberId":"M-1","isbn":"978-0134685991"}
+
+### 201 · Tercer préstamo
+POST http://localhost:8090/loans
+Content-Type: application/json
+
+{"memberId":"M-1","isbn":"978-0596009205"}
+
+### 409 · Límite de Ana
+POST http://localhost:8090/loans
+Content-Type: application/json
+
+{"memberId":"M-1","isbn":"978-0132350884"}
+
+### 200 · Consultar préstamo
+GET http://localhost:8090/loans/{{prestamo.response.body.id}}
+
+### 200 · Devolver
+POST http://localhost:8090/loans/{{prestamo.response.body.id}}/return
+
+### 409 · Devolución repetida
+POST http://localhost:8090/loans/{{prestamo.response.body.id}}/return
+
+### 400 · Falta el socio
+POST http://localhost:8090/loans
+Content-Type: application/json
+
+{"isbn":"978-0134685991"}
+
+### 200 · Historial de Ana
+GET http://localhost:8090/members/M-1/loans
+
+### 200 · Préstamos vencidos
+GET http://localhost:8090/loans/overdue

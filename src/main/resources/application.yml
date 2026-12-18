@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: library-service
+server:
+  port: 8090
+library:
+  fine-per-day: 1.50
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  info:
+    env:
+      enabled: true
+info:
+  app:
+    name: library-service
+    description: Préstamos de una biblioteca
+    version: 1.0.0

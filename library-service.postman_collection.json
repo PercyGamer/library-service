@@ -1,0 +1,290 @@
+{
+  "info": {
+    "name": "Library Service · Percy Muñuico · Checkpoints 0 a 7",
+    "description": "Ejecuta en orden con una instancia nueva. Los checkpoints 1 y 7 se hacen en consola. El 409 del checkpoint 5 es intencional.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0 · Salud del servicio · 200",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8090/actuator/health",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8090",
+          "path": [
+            "actuator",
+            "health"
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Comprobar respuesta\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.status).to.eql(\"UP\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 · Aplicación iniciada · 200",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8090/actuator/info",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8090",
+          "path": [
+            "actuator",
+            "info"
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Comprobar respuesta\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.app.name).to.eql(\"library-service\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 · Catálogo inicial · 200",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8090/books",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8090",
+          "path": [
+            "books"
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Comprobar respuesta\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.map(b => b.title)).to.eql([\"Clean Code\",\"Effective Java\",\"Head First Java\",\"Spring in Action\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 · Crear libro de Percy Muñuico · 201",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "http://localhost:8090/books",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8090",
+          "path": [
+            "books"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json; charset=utf-8"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isbn\": \"978-6123456789\",\n  \"title\": \"Java en la biblioteca\",\n  \"author\": \"Percy Muñuico\",\n  \"copies\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Comprobar respuesta\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.author).to.eql(\"Percy Muñuico\");",
+              "    pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/books/978-6123456789\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 · Repetir el ISBN · 409 esperado",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "http://localhost:8090/books",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8090",
+          "path": [
+            "books"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json; charset=utf-8"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isbn\": \"978-6123456789\",\n  \"title\": \"Java en la biblioteca\",\n  \"author\": \"Percy Muñuico\",\n  \"copies\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Comprobar respuesta\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.title).to.eql(\"Libro duplicado\");",
+              "    pm.expect(data.detail).to.include(\"978-6123456789\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 · Prestar Java en la biblioteca a Ana · 201",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "http://localhost:8090/loans",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8090",
+          "path": [
+            "loans"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json; charset=utf-8"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"memberId\": \"M-1\",\n  \"isbn\": \"978-6123456789\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Comprobar respuesta\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.title).to.eql(\"Java en la biblioteca\");",
+              "    pm.expect(data.status).to.eql(\"ACTIVE\");",
+              "    pm.expect(data.isbn).to.eql(\"978-6123456789\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6b · Consultar libro prestado · 200",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8090/books/978-6123456789",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8090",
+          "path": [
+            "books",
+            "978-6123456789"
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Comprobar respuesta\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.author).to.eql(\"Percy Muñuico\");",
+              "    pm.expect(data.availableCopies).to.eql(1);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
